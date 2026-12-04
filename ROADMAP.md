@@ -4,8 +4,8 @@
 
 - **v0.2.0:** Global and per-window slot scope, with per-window tab movement and conflict rules.
 - **v0.2.0.1:** System dark-mode readability hotfix and documentation updates. The context-menu polish previously planned for v0.2.1 is already part of the released code.
+- **v0.3.0:** Sidebar
 
-## In development: v0.3.0 — Persistent sidebar
 
 **Goal:** Provide persistent visual feedback for jump-slot assignments without injecting code into websites or replacing the existing popup.
 

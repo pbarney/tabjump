@@ -1,14 +1,3 @@
-## v0.3.0 — In development
-
-- Made **No key** badges keyboard-accessible shortcuts to guidance in Chromium and shortcut settings in Firefox, in both popup and sidebar; manual reopening works after dismissing onboarding.
-- Added a persistent Firefox sidebar and Chromium side panel, with shared popup/sidebar slot rows and shortcut display.
-- Added a dedicated Open Sidebar shortcut (Alt+Shift+J on Windows/Linux, MacCtrl+Shift+J on macOS).
-- Added Open TabJump Sidebar to the toolbar context menu in both browsers.
-- Kept Chromium's four suggested shortcuts by leaving Unassign Current Tab available without a default shortcut.
-- Added direct shortcut-settings access in the sidebar and dismissible Chromium first-time shortcut guidance.
-- Updated help and documentation to clarify the + button assigns empty slots.
-- Added real-browser lifecycle integration tests (20 passing in Firefox and Chromium).
-
 # Changelog
 
 ## v0.1.0 initial version
@@ -154,3 +143,15 @@
   - Fixed unreadable text in the popup and Help screen when using dark appearance settings, including Windows dark app mode (Issue #1).
   - Removed hardcoded text and heading colors from `popup.css`, allowing the shared stylesheet to supply system-aware colors.
   - Updated README documentation to accurately reflect the current features, including per-window slot assignments.
+
+## v0.3.0
+
+  - Made **No key** badges keyboard-accessible shortcuts to guidance in Chromium and shortcut settings in Firefox, in both popup and sidebar.
+  - Added a Firefox sidebar and Chromium side panel, with shared code between them.
+  - Added an Open Sidebar shortcut (Alt+Shift+J on Windows/Linux, MacCtrl+Shift+J on macOS).
+  - Removed Chromium's "Unassign Current Tab" from one of the four allowed suggested shortcuts to make room for the Sidebar shortcut.
+  - Added "Open TabJump Sidebar" to the toolbar context menu (both browsers)
+  - Added shortcut-settings button in the sidebar and a shortcut hint to Chromium for first-time users.
+  - Updated help and documentation to clarify the + button assigns empty slots.
+  - Added in-browser lifecycle integration tests (20 passing in Firefox and Chromium).
+
