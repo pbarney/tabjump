@@ -121,12 +121,12 @@ button.slot-main:active {
 
 .slot-row .slot-badge.missing-shortcut {
   cursor: pointer;
-  text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .slot-row .slot-badge.missing-shortcut:hover {
   background: color-mix(in srgb, Highlight 27%, transparent);
+  text-decoration: underline;
 }
 
 .slot-row .slot-badge.missing-shortcut:focus-visible {
