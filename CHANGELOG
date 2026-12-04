@@ -1,5 +1,6 @@
 ## v0.3.0 — In development
 
+- Made **No key** badges keyboard-accessible shortcuts to guidance in Chromium and shortcut settings in Firefox, in both popup and sidebar; manual reopening works after dismissing onboarding.
 - Added a persistent Firefox sidebar and Chromium side panel, with shared popup/sidebar slot rows and shortcut display.
 - Added a dedicated Open Sidebar shortcut (Alt+Shift+J on Windows/Linux, MacCtrl+Shift+J on macOS).
 - Added Open TabJump Sidebar to the toolbar context menu in both browsers.

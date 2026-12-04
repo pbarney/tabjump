@@ -43,7 +43,8 @@
 .slot-row.empty {
   opacity: .5;
 }
-.slot-row.empty:hover {
+.slot-row.empty:hover,
+.slot-row.empty:focus-within {
   opacity: unset;
 }
 
@@ -116,6 +117,21 @@ button.slot-main:active {
   color: var(--muted);
   background: color-mix(in srgb, CanvasText 8%, transparent);
   cursor: default;
+}
+
+.slot-row .slot-badge.missing-shortcut {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.slot-row .slot-badge.missing-shortcut:hover {
+  background: color-mix(in srgb, Highlight 27%, transparent);
+}
+
+.slot-row .slot-badge.missing-shortcut:focus-visible {
+  outline: 2px solid Highlight;
+  outline-offset: 2px;
 }
 
 .slot-details {
@@ -220,3 +236,28 @@ button.slot-main:active {
     transition: none;
   }
 }
+/* Shared shortcut setup guidance in popup and sidebar. */
+.shortcut-onboarding {
+  margin: .625rem 0;
+  padding: .75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.shortcut-onboarding h2 {
+  margin: 0 0 .4rem;
+  font-size: 1rem;
+}
+
+.shortcut-onboarding p {
+  margin: 0 0 .65rem;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.shortcut-onboarding-actions {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+

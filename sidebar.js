@@ -12,6 +12,34 @@ const sidebarSlots = document.getElementById("sidebar-slots");
 const sidebarStatus = document.getElementById("sidebar-status");
 const sidebarScopeLabel = document.getElementById("scope-label");
 const showKeysCheckbox = document.getElementById("show-keys");
+const shortcutOnboarding = document.getElementById("shortcut-onboarding");
+const SHORTCUT_ONBOARDING_KEY = "chromiumShortcutOnboardingV030Dismissed";
+let lastMissingShortcutBadge = null;
+
+function hideShortcutOnboarding(returnFocus = false) {
+  shortcutOnboarding.hidden = true;
+  if (returnFocus) {
+    const target = lastMissingShortcutBadge?.isConnected
+      ? lastMissingShortcutBadge
+      : showKeysCheckbox;
+    target.focus();
+  }
+  lastMissingShortcutBadge = null;
+}
+
+function onMissingShortcut(slotView, badge) {
+  if (TabJumpPlatform.isFirefoxRuntime()) {
+    sidebarMessage("open-shortcut-settings").catch(error => {
+      console.error("Could not open shortcut settings:", error);
+      showSidebarStatus("Could not open shortcut settings.");
+    });
+    return;
+  }
+
+  lastMissingShortcutBadge = badge;
+  shortcutOnboarding.hidden = false; // Ignore earlier dismissal on explicit request.
+  document.getElementById("shortcut-onboarding-title").focus();
+}
 
 function sidebarMessage(type, extra = {}) {
   return browser.runtime.sendMessage({ type, ...extra });
@@ -29,6 +57,7 @@ function renderSidebar(state) {
 
   TabJumpSlotList.render(sidebarSlots, state.slotViews, {
     showShortcutKeys,
+    onMissingShortcut,
 
     // The title is already visible; the jump badge's tooltip shows the URL.
     getJumpTooltip: slotView => slotView.url || "Jump to Slot " + slotView.slot,
@@ -156,6 +185,27 @@ async function initSidebar() {
   });
 
   document.getElementById("manage-shortcuts").addEventListener("click", () => {
+    sidebarMessage("open-shortcut-settings").catch(error => {
+      console.error("Could not open shortcut settings:", error);
+      showSidebarStatus("Could not open shortcut settings.");
+    });
+  });
+
+  document.getElementById("dismiss-shortcut-onboarding").addEventListener("click", () => {
+    browser.storage.local.set({ [SHORTCUT_ONBOARDING_KEY]: true })
+      .then(() => hideShortcutOnboarding(true))
+      .catch(error => {
+        console.error("Could not save shortcut onboarding preference:", error);
+        showSidebarStatus("Could not save shortcut onboarding preference.");
+      });
+  });
+
+  document.getElementById("onboarding-manage-shortcuts").addEventListener("click", () => {
+    // Never wait for storage before opening browser shortcut settings.
+    hideShortcutOnboarding();
+    browser.storage.local.set({ [SHORTCUT_ONBOARDING_KEY]: true }).catch(error => {
+      console.error("Could not save shortcut onboarding preference:", error);
+    });
     sidebarMessage("open-shortcut-settings").catch(error => {
       console.error("Could not open shortcut settings:", error);
       showSidebarStatus("Could not open shortcut settings.");

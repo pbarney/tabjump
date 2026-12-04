@@ -111,7 +111,7 @@ The popup and sidebar now use one shared slot-row interface. Both show the tab t
 and shortened URL, with compact **+** (assign) and **×** (unassign) buttons.
 Use **Show shortcut keys** to switch the slot badges from numbers to the
 configured jump shortcuts (assigned slots) or assign shortcuts (empty slots).
-If a shortcut is not configured, its badge says **No key**. This preference is
+If a shortcut is not configured, its badge says **No key**. With shortcut keys displayed, click **No key** to reopen the Chromium setup guidance even after dismissing it, or to open Firefox's extension shortcut settings. The rest of an assigned slot still jumps normally. This preference is
 shared between the popup and sidebar and persists across sessions.
 
 Version 0.3.0 adds an optional persistent sidebar, bringing a visual indicator to browsers that don't (or can't) use Tree Style Tab. Open it using **Sidebar** in the toolbar popup, `Alt+Shift+J` (or `MacCtrl+Shift+J` on macOS), or **Open TabJump Sidebar** from the toolbar icon's right-click menu. The sidebar's **Shortcuts** button opens the browser's extension shortcut settings. The sidebar shows Global slots (across all windows) or Per-window slots (within the current window) depending on which mode you've selected in the options. It stays visible across tab switches, lets you jump or unassign, and updates when assignments change.

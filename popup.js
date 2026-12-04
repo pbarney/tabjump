@@ -8,6 +8,30 @@ let showShortcutKeys = false;
 const STATUS_MSG_TIMEOUT_MS = 3000;
 const SHORTCUT_ONBOARDING_KEY = "chromiumShortcutOnboardingV030Dismissed";
 const shortcutOnboarding = document.getElementById("shortcut-onboarding");
+let lastMissingShortcutBadge = null;
+
+function reopenShortcutOnboarding(slotView, badge) {
+  if (TabJumpPlatform.isFirefoxRuntime()) {
+    send("open-shortcut-settings").catch(error => {
+      console.error("Could not open shortcut settings:", error);
+      setStatus("Could not open shortcut settings.");
+    });
+    return;
+  }
+
+  lastMissingShortcutBadge = badge;
+  shortcutOnboarding.hidden = false; // Manual reopening ignores prior dismissal.
+  document.getElementById("shortcut-onboarding-title").focus();
+}
+
+function hideShortcutOnboarding() {
+  shortcutOnboarding.hidden = true;
+  const target = lastMissingShortcutBadge?.isConnected
+    ? lastMissingShortcutBadge
+    : showKeysCheckbox;
+  lastMissingShortcutBadge = null;
+  target.focus();
+}
 
 const openHelpButton = document.getElementById("open-help");
 const slotsView = document.getElementById("slots-view");
@@ -221,6 +245,7 @@ function renderSlots() {
     onJump: slot => jumpToSlot(slot, false),
     onAssign: assignSlotFromPopup,
     onUnassign: unassignSlotFromPopup,
+    onMissingShortcut: reopenShortcutOnboarding,
     getJumpTooltip: slotView => slotView.title
   });
 }
@@ -320,7 +345,7 @@ async function initializeShortcutOnboarding() {
 
 async function dismissShortcutOnboarding() {
   await browser.storage.local.set({ [SHORTCUT_ONBOARDING_KEY]: true });
-  shortcutOnboarding.hidden = true;
+  hideShortcutOnboarding();
 }
 
 document.getElementById("dismiss-shortcut-onboarding").addEventListener("click", () => {
@@ -343,6 +368,7 @@ document.addEventListener("click", async (event) => {
     if (button.id === "onboarding-manage-shortcuts") {
       // Store the decision without delaying the shortcut-settings user action.
       shortcutOnboarding.hidden = true;
+      lastMissingShortcutBadge = null;
       browser.storage.local.set({ [SHORTCUT_ONBOARDING_KEY]: true }).catch(error => {
         console.error("Could not save shortcut onboarding preference:", error);
       });

@@ -21,6 +21,7 @@
     onJump,
     onAssign,
     onUnassign,
+    onMissingShortcut,
     getJumpTooltip
   } = {}) {
     container.textContent = "";
@@ -49,15 +50,30 @@
         });
       }
 
-      const badge = document.createElement("span");
-      badge.className = "slot-badge";
-
-      // Show the keyboard shortcut for the action currently available.
+      // Only an unassigned shortcut is an independent button. Otherwise the
+      // badge stays inside the main element, retaining existing jump behavior.
       const shortcut = slotView.assigned
         ? slotView.jumpShortcut
         : slotView.assignShortcut;
+      const missingShortcut = showShortcutKeys && !shortcut && onMissingShortcut;
+      const badge = document.createElement(missingShortcut ? "button" : "span");
+      badge.className = "slot-badge";
       badge.textContent = showShortcutKeys ? (shortcut || "No key") : String(slotView.slot);
       badge.classList.toggle("show-keys", showShortcutKeys);
+
+      if (missingShortcut) {
+        badge.type = "button";
+        badge.classList.add("missing-shortcut");
+        const purpose = slotView.assigned ? "jump to" : "assign";
+        badge.title = "No shortcut assigned. Click for shortcut setup.";
+        badge.setAttribute(
+          "aria-label",
+          `No shortcut to ${purpose} Slot ${slotView.slot}. Set up keyboard shortcuts.`
+        );
+        badge.addEventListener("click", () => {
+          onMissingShortcut(slotView, badge);
+        });
+      }
 
       const details = document.createElement("span");
       details.className = "slot-details";
@@ -90,8 +106,16 @@
           handler(slotView.slot);
       });
 
-      main.append(badge, details);
-      row.append(main, action);
+      if (missingShortcut) {
+        // A nested button would be invalid HTML and would steal the jump
+        // click. Make the No key action a sibling of the main element.
+        main.append(details);
+        row.append(badge, main, action);
+      } else {
+        main.append(badge, details);
+        row.append(main, action);
+      }
+
       container.append(row);
     }
   }
