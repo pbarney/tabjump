@@ -42,25 +42,28 @@ function send(type, extra = {}) {
   return browser.runtime.sendMessage({ type, ...extra });
 }
 
-function defaultStatus() {
-  return `
-  <span style="display: flex; justify-content: space-around">
-    <span><span class="shortcut"><kbd>1</kbd>-<kbd>9</kbd></span> Jump to slot</span> • 
-    <span><span class="shortcut"><kbd>A</kbd></span> Assign slot</span> • 
-    <span><span class="shortcut"><kbd>U</kbd></span> Unassign slot</span>
-  </span>
-`;
+// Clone static markup so the shortcut <kbd> styling stays intact without
+// converting strings into HTML. A fresh fragment is needed on each render.
+function statusTemplate(id) {
+  return document.getElementById(id).content.cloneNode(true);
 }
 
-function setStatus(message) {
+function defaultStatus() {
+  return statusTemplate("default-status-template");
+}
+
+function setStatus(...content) {
   const el = document.getElementById("status");
-  el.innerHTML = message;
+
+  // Strings are inserted as text; DOM nodes/fragments retain their markup.
+  // Avoid innerHTML so future status text cannot accidentally become HTML.
+  el.replaceChildren(...content);
 
   if (statusTimer)
     clearTimeout(statusTimer);
 
   statusTimer = setTimeout(() => {
-    el.innerHTML = defaultStatus();
+    el.replaceChildren(defaultStatus());
   }, STATUS_MSG_TIMEOUT_MS);
 }
 
@@ -83,9 +86,9 @@ function setShortcutMode(mode) {
     clearTimeout(shortcutModeTimer);
 
   if (mode === "assign") {
-    setStatus("Assign mode: press <span class=\"shortcut\"><kbd>1</kbd>-<kbd>9</kbd></span>.");
+    setStatus(statusTemplate("assign-mode-status-template"));
   } else if (mode === "unassign") {
-    setStatus("Unassign mode: press <span class=\"shortcut\"><kbd>1</kbd>-<kbd>9</kbd></span>, or <span class=\"shortcut\"><kbd>0</kbd></span> for current tab.");
+    setStatus(statusTemplate("unassign-mode-status-template"));
   }
 
   shortcutModeTimer = setTimeout(() => {
@@ -216,7 +219,10 @@ async function assignSlotFromPopup(slot) {
   clearShortcutMode();
 
   await send("assign-slot", { slot });
-  setStatus(`✓ Assigned current tab to <strong>Slot ${slot}</strong>.`);
+  // Build the emphasized slot label as a DOM node rather than HTML text.
+  const strong = document.createElement("strong");
+  strong.textContent = `Slot ${slot}`;
+  setStatus("✓ Assigned current tab to ", strong, ".");
   await load();
 }
 
@@ -305,8 +311,18 @@ function renderHelp() {
 }
 
 function updateHelpButton() {
-  openHelpButton.innerHTML = helpIsOpen ? "Back" : "<u>H</u>elp";
-  openHelpButton.title = helpIsOpen ? "Back to jump slots (H)" : "Open help (H)";
+  if (helpIsOpen) {
+    openHelpButton.textContent = "Back";
+  } else {
+    // Preserve the underlined access-key hint without using innerHTML.
+    const underline = document.createElement("u");
+    underline.textContent = "H";
+    openHelpButton.replaceChildren(underline, "elp");
+  }
+
+  openHelpButton.title = helpIsOpen
+    ? "Back to jump slots (H)"
+    : "Open help (H)";
 }
 
 function showSlotsView() {

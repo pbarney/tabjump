@@ -25,6 +25,12 @@ header {
 }
 
 
+/* The default status template replaces the previous inline flex styling. */
+.status-legend {
+  display: flex;
+  justify-content: space-around;
+}
+
 .actions {
   display: flex;
   gap: 8px;

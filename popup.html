@@ -104,6 +104,25 @@
     <p id="status" class="status" role="status"></p>
   </main>
 
+  <!-- Keep formatted status markup in templates. popup.js clones these nodes
+       instead of parsing HTML strings, avoiding unsafe innerHTML assignments. -->
+  <template id="default-status-template">
+    <span class="status-legend">
+      <span><span class="shortcut"><kbd>1</kbd>-<kbd>9</kbd></span> Jump to slot</span> •
+      <span><span class="shortcut"><kbd>A</kbd></span> Assign slot</span> •
+      <span><span class="shortcut"><kbd>U</kbd></span> Unassign slot</span>
+    </span>
+  </template>
+
+  <template id="assign-mode-status-template">
+    Assign mode: press <span class="shortcut"><kbd>1</kbd>-<kbd>9</kbd></span>.
+  </template>
+
+  <template id="unassign-mode-status-template">
+    Unassign mode: press <span class="shortcut"><kbd>1</kbd>-<kbd>9</kbd></span>,
+    or <span class="shortcut"><kbd>0</kbd></span> for current tab.
+  </template>
+
   <script src="platform.js"></script>
   <script src="slot-list.js"></script>
   <script src="popup.js"></script>
